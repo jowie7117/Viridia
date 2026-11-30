@@ -1,19 +1,25 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 public class Movement : MonoBehaviour
 {
     [SerializeField] private float acceleration = 30f;
     [SerializeField] private float deceleration = 25f;
-    [SerializeField] private float speed = 5f;
-    [SerializeField] private float verticalMultiplier = 0.5f;
+    [SerializeField] private float speed = 2.5f;
+    [SerializeField] private float verticalMultiplier = 0.75f;
     private Rigidbody2D rb;
     Vector2 moveInput;
+    private SpriteRenderer sr;
+    private TilemapRenderer currentTileRenderer;
+    private string currentLayer;
 
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        sr = GetComponent<SpriteRenderer>(); 
     }
 
     void FixedUpdate()
@@ -32,6 +38,13 @@ public class Movement : MonoBehaviour
         targetVelocity,
         rate * Time.fixedDeltaTime
     );
+
+    RaycastHit2D currentTile = Physics2D.Raycast(transform.position, new Vector3(0,0,1));
+    if (currentTile.collider != null)
+        {
+            currentTileRenderer = currentTile.collider.GetComponent<TilemapRenderer>();
+            Debug.Log(currentTileRenderer.sortingLayerID);
+        }
 }
 
     public void OnMove(InputValue value)

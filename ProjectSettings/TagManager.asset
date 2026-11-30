@@ -53,6 +53,18 @@ TagManager:
   - name: Main Ground
     uniqueID: 4256389723
     locked: 0
+  - name: +1
+    uniqueID: 4114693431
+    locked: 0
+  - name: +2
+    uniqueID: 4121510727
+    locked: 0
+  - name: +3
+    uniqueID: 1707667499
+    locked: 0
+  - name: Player
+    uniqueID: 525139805
+    locked: 0
   - name: Trees
     uniqueID: 664050577
     locked: 0
