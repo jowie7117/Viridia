@@ -15,10 +15,15 @@ public class Movement : MonoBehaviour
     Vector2 moveInput;
     private SpriteRenderer sr;
     private TilemapRenderer currentTileRenderer;
+    private Collider2D playerCollider;
+    private Collider2D tileMapCollider;
+    private Collider2D oldTileCollider;
+    private Collider2D tileCollider;
     private int currentTileLayer;
     private int currentLayer;
     private TileBase currentTile;
     private List<string> layerList;
+    private bool changeLayer = false;
 
 
     void Awake()
@@ -35,6 +40,15 @@ public class Movement : MonoBehaviour
         layerList.Add("+2");
         layerList.Add("+3");
         layerList.Add("+4");
+
+        playerCollider = GetComponent<Collider2D>();
+        playerCollider.enabled = false;
+        RaycastHit2D tileRaycast = Physics2D.Raycast(transform.position, new Vector3(0,0,1));
+        tileCollider = tileRaycast.collider;
+        Physics2D.IgnoreCollision(playerCollider, tileCollider, true);
+        playerCollider.enabled = true;
+        Physics2D.IgnoreCollision(playerCollider, GameObject.Find("Stairsmap").GetComponent<Collider2D>(), true);
+        oldTileCollider = tileCollider;
     }
 
     void FixedUpdate()
@@ -54,44 +68,39 @@ public class Movement : MonoBehaviour
         rate * Time.fixedDeltaTime
     );
 
+     GameObject.Find("Main Camera").transform.position = gameObject.transform.position + new Vector3(0, 0, -10);
+
     currentLayer = layerList.IndexOf(sr.sortingLayerName);
 
-    RaycastHit2D layerRaycast = Physics2D.Raycast(transform.position, new Vector3(0,0,1));
-    if (layerRaycast.collider != null)
-        {
-            Tilemap tilemap = layerRaycast.collider.GetComponent<Tilemap>();
-            if (tilemap != null)
-            {
-                Vector3Int cell = tilemap.WorldToCell(layerRaycast.point);
-                currentTile = tilemap.GetTile(cell);
-                if (currentTile != null)
+    RaycastHit2D tileRaycast = Physics2D.Raycast(gameObject.transform.position + new Vector3(0,0,1), new Vector3(0,0,1));
+    if (tileRaycast)
+    {
+        tileCollider = tileRaycast.collider;
+        Debug.DrawRay(transform.position, new Vector3(0,0,1) * 20, Color.red);
+        currentTileRenderer = tileCollider.GetComponent<TilemapRenderer>();
+        currentTileLayer = layerList.IndexOf(currentTileRenderer.sortingLayerName);
+        Debug.Log(tileCollider.name);
+        if (tileCollider.name == "Stairsmap"){
+            if (oldTileCollider.name != "Stairsmap")
                 {
-                    currentTileRenderer = layerRaycast.collider.GetComponent<TilemapRenderer>();
-                    currentTileLayer = layerList.IndexOf(currentTileRenderer.sortingLayerName);
-                    if (currentTile.name == "003-left")
-                    {
-                        Debug.Log("TileLayer: " + currentTileLayer + " PlayerLayer: " + currentLayer);
-                        if (currentLayer == currentTileLayer)
-                        {
-                            currentLayer = currentTileLayer + 1;
-                        } 
-                        else if (currentLayer == currentTileLayer - 1)
-                        {
-                            currentLayer = currentTileLayer;
-                        }
-
-                        sr.sortingLayerName = layerList[currentLayer];
-                    }
-                    
+                    Physics2D.IgnoreCollision(playerCollider, oldTileCollider, false);
                 }
-            }
+            changeLayer = true;
+            playerCollider.enabled = false;
+        }    
+        else if (changeLayer)
+        {
+            Physics2D.IgnoreCollision(playerCollider, tileCollider, true);
+            sr.sortingLayerName = layerList[currentTileLayer + 1];   
+            changeLayer = false;
+            playerCollider.enabled = true;
+            oldTileCollider = tileCollider;
         }
+    }
 }
 
     public void OnMove(InputValue value)
     {
         moveInput = value.Get<Vector2>();
     }
-
-
 }
