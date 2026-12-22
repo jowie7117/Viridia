@@ -74,6 +74,9 @@ TagManager:
   - name: Trees 3
     uniqueID: 2071202723
     locked: 0
+  - name: UI
+    uniqueID: 1165699249
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []
